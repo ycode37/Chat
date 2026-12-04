@@ -1,10 +1,11 @@
 import bcrypt from "bcryptjs";
-import { randomInt } from "node:crypto";
+import { createHash, randomBytes, randomInt } from "node:crypto";
 import { HttpError } from "../../common/middleware/error-handler";
 import { type IUser } from "../users/user.model";
 import { authUser } from "./auth.model";
 import { registrationOtp } from "./otp.model";
 import { sendRegistrationOtp } from "./otp.provider";
+import { authSession } from "./session.model";
 import {
   validateLogin,
   validateRegister,
@@ -15,6 +16,7 @@ import {
 const OTP_LIFETIME_MS = 10 * 60 * 1000;
 const OTP_RESEND_DELAY_MS = 60 * 1000;
 const MAX_OTP_ATTEMPTS = 5;
+export const AUTH_SESSION_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000;
 
 async function createAndSendOtp(
   registration: { name: string; email: string; phone: number; password: string },
@@ -134,6 +136,29 @@ export async function completeRegistration(input: unknown): Promise<IUser> {
     email: claimedRegistration.email,
     password: claimedRegistration.password,
   });
+}
+
+export async function createAuthSession(userId: string): Promise<{ token: string; expiresAt: Date }> {
+  const token = randomBytes(32).toString("base64url");
+  const expiresAt = new Date(Date.now() + AUTH_SESSION_LIFETIME_MS);
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+
+  await authSession.create({ userId, tokenHash, expiresAt });
+  return { token, expiresAt };
+}
+
+export async function getUserForSession(token: string): Promise<IUser | null> {
+  const tokenHash = createHash("sha256").update(token).digest("hex");
+  const session = await authSession.findOne({ tokenHash, expiresAt: { $gt: new Date() } });
+  if (!session) {
+    return null;
+  }
+
+  const user = await authUser.findById(session.userId);
+  if (!user) {
+    await authSession.deleteOne({ _id: session._id });
+  }
+  return user;
 }
 
 export async function loginUser(input: unknown): Promise<IUser> {

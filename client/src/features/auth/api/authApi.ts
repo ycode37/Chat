@@ -15,6 +15,12 @@ export interface VerifyRegistrationOtpPayload {
   code: string;
 }
 
+export interface AuthenticatedUser {
+  id: string;
+  name: string;
+  email: string;
+}
+
 interface ResendRegistrationOtpPayload {
   email: string;
 }
@@ -78,4 +84,53 @@ export function verifyRegistrationOtp(payload: VerifyRegistrationOtpPayload): Pr
 
 export function resendRegistrationOtp(payload: ResendRegistrationOtpPayload): Promise<string> {
   return postAuthRequest('/api/auth/resend-otp', payload);
+}
+
+export async function getCurrentSession(): Promise<AuthenticatedUser | null> {
+  const response = await fetch(`${API_BASE_URL}/api/auth/session`, {
+    headers: { Accept: 'application/json' },
+    credentials: 'include',
+  });
+
+  if (response.status === 401) {
+    return null;
+  }
+
+  const responseText = await response.text();
+  let body: unknown;
+  try {
+    body = JSON.parse(responseText);
+  } catch {
+    throw new Error(response.ok ? 'The server returned an invalid response.' : `Request failed (${response.status})`);
+  }
+
+  if (!response.ok) {
+    const message =
+      typeof body === 'object' && body !== null && 'message' in body && typeof body.message === 'string'
+        ? body.message
+        : `Request failed (${response.status})`;
+    throw new Error(message);
+  }
+
+  if (
+    typeof body !== 'object' ||
+    body === null ||
+    !('user' in body) ||
+    typeof body.user !== 'object' ||
+    body.user === null ||
+    !('id' in body.user) ||
+    typeof body.user.id !== 'string' ||
+    !('name' in body.user) ||
+    typeof body.user.name !== 'string' ||
+    !('email' in body.user) ||
+    typeof body.user.email !== 'string'
+  ) {
+    throw new Error('The server response did not include a valid user session.');
+  }
+
+  return {
+    id: body.user.id,
+    name: body.user.name,
+    email: body.user.email,
+  };
 }
