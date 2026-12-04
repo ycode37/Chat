@@ -9,6 +9,8 @@ import {
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
 } from 'react';
+import { Navigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -538,7 +540,13 @@ function CustomCursor() {
 // Main Application Component (Landing Page)
 // ---------------------------------------------------------------------------
 
+const HERO_GRID_STYLE: CSSProperties = {
+  backgroundImage: 'radial-gradient(rgba(17, 17, 19, 0.08) 1px, transparent 1px)',
+  backgroundSize: '24px 24px',
+};
+
 export function App() {
+  const navigate = useNavigate();
   const reduced = usePrefersReducedMotion();
 
   // Page entrance state
@@ -800,179 +808,7 @@ export function App() {
   };
 
   return (
-    <div className="relay-root min-h-screen bg-[#FAFAF9] text-[#111113] antialiased selection:bg-[#2F5AF6]/15 selection:text-[#111113]">
-      {/* Embedded Design Tokens, Fonts & Keyframes */}
-      <style>{`
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
-
-        .relay-root {
-          font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
-          background-color: #FAFAF9;
-          color: #111113;
-        }
-
-        .font-mono-code {
-          font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        }
-
-        /* Subtle editorial dot grid */
-        .bg-architectural-grid {
-          background-image: radial-gradient(rgba(17, 17, 19, 0.08) 1px, transparent 1px);
-          background-size: 24px 24px;
-        }
-
-        /* Pointer-following radial spotlight inside feature & showcase cells */
-        .spotlight-cell::before {
-          content: '';
-          position: absolute;
-          inset: 0;
-          pointer-events: none;
-          opacity: 0;
-          transition: opacity 320ms ease;
-          background: radial-gradient(
-            360px circle at var(--mx, 50%) var(--my, 50%),
-            rgba(47, 90, 246, 0.065),
-            transparent 70%
-          );
-        }
-        .spotlight-cell:hover::before {
-          opacity: 1;
-        }
-
-        /* Animated live presence ring */
-        @keyframes presencePulse {
-          0% {
-            transform: scale(0.95);
-            opacity: 0.75;
-          }
-          70% {
-            transform: scale(2.15);
-            opacity: 0;
-          }
-          100% {
-            transform: scale(2.15);
-            opacity: 0;
-          }
-        }
-        .presence-ring {
-          animation: presencePulse 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-        }
-
-        /* Typing indicator dots */
-        @keyframes typingWave {
-          0%, 60%, 100% {
-            transform: translateY(0);
-            opacity: 0.35;
-          }
-          30% {
-            transform: translateY(-3.5px);
-            opacity: 1;
-          }
-        }
-        .typing-dot {
-          animation: typingWave 1.15s ease-in-out infinite;
-        }
-
-        /* Incoming message entrance */
-        @keyframes messageEnter {
-          from {
-            opacity: 0;
-            transform: translate3d(0, 8px, 0) scale(0.985);
-          }
-          to {
-            opacity: 1;
-            transform: translate3d(0, 0, 0) scale(1);
-          }
-        }
-        .message-enter {
-          animation: messageEnter 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
-        }
-
-        /* Gentle ambient signal trace */
-        @keyframes signalSweep {
-          0% {
-            transform: translateX(-100%);
-            opacity: 0;
-          }
-          40% {
-            opacity: 0.85;
-          }
-          100% {
-            transform: translateX(220%);
-            opacity: 0;
-          }
-        }
-        .signal-sweep {
-          animation: signalSweep 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-        }
-
-        /* Button sheen sweep on hover */
-        .btn-sheen {
-          position: relative;
-          overflow: hidden;
-        }
-        .btn-sheen::after {
-          content: '';
-          position: absolute;
-          inset: 0;
-          transform: translateX(-120%) skewX(-18deg);
-          background: linear-gradient(
-            90deg,
-            transparent,
-            rgba(255, 255, 255, 0.16),
-            transparent
-          );
-          transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
-          pointer-events: none;
-        }
-        .btn-sheen:hover::after {
-          transform: translateX(120%) skewX(-18deg);
-        }
-
-        /* Icon micro-interactions */
-        .group-icon:hover .icon-nudge-right {
-          transform: translateX(3px);
-        }
-        .group-icon:hover .icon-lift {
-          transform: translateY(-2px);
-        }
-        .group-icon:hover .icon-draw {
-          stroke-dashoffset: 0;
-        }
-
-        /* Modal entrance */
-        @keyframes modalPop {
-          from {
-            opacity: 0;
-            transform: translate3d(0, 10px, 0) scale(0.97);
-          }
-          to {
-            opacity: 1;
-            transform: translate3d(0, 0, 0) scale(1);
-          }
-        }
-        .modal-pop {
-          animation: modalPop 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
-        }
-
-        /* Reduced motion accessibility */
-        @media (prefers-reduced-motion: reduce) {
-          .presence-ring,
-          .typing-dot,
-          .message-enter,
-          .signal-sweep,
-          .modal-pop {
-            animation: none !important;
-          }
-          .btn-sheen::after {
-            display: none !important;
-          }
-          * {
-            scroll-behavior: auto !important;
-          }
-        }
-      `}</style>
-
+    <div className="relay-root antialiased">
       <CustomCursor />
 
       {/* =================================================================== */}
@@ -985,7 +821,7 @@ export function App() {
             : 'border-b border-transparent bg-[#FAFAF9]/60 backdrop-blur-sm'
         }`}
       >
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
+        <div className="ui-container flex h-16 items-center justify-between">
           {/* Brand */}
           <a
             href="#top"
@@ -1001,7 +837,7 @@ export function App() {
             <span className="text-[15px] font-semibold tracking-[-0.02em] text-[#111113]">
               Relay
             </span>
-            <span className="hidden rounded-full border border-[#111113]/[0.08] bg-white px-2 py-0.5 text-[10px] font-medium tracking-wide text-zinc-500 sm:inline-block">
+            <span className="ui-pill hidden px-2 py-0.5 text-[10px] font-medium tracking-wide text-zinc-500 sm:inline-flex">
               v2.4
             </span>
           </a>
@@ -1047,16 +883,16 @@ export function App() {
           <div className="flex items-center gap-2.5">
             <button
               type="button"
-              onClick={() => openModal('login')}
-              className="hidden rounded-full px-3.5 py-1.5 text-[13.5px] font-medium text-zinc-600 transition-colors duration-150 hover:bg-[#111113]/[0.04] hover:text-[#111113] sm:inline-flex"
+              onClick={() => navigate('/login')}
+              className="ui-btn ui-btn-ghost ui-btn-sm hidden sm:inline-flex"
             >
               Login
             </button>
 
             <MagneticButton
-              onClick={() => openModal('signup')}
+              onClick={() => navigate('/register')}
               strength={0.22}
-              className="btn-sheen group-icon inline-flex items-center rounded-full bg-[#111113] px-4 py-1.5 text-[13.5px] font-medium text-[#FAFAF9] shadow-[0_1px_2px_rgba(17,17,19,0.12)] hover:bg-[#232327] active:scale-[0.98]"
+              className="ui-btn ui-btn-primary ui-btn-sm btn-sheen group-icon"
             >
               <span>Get Started</span>
               <svg
@@ -1064,7 +900,7 @@ export function App() {
                 height="13"
                 viewBox="0 0 16 16"
                 fill="none"
-                className="icon-nudge-right transition-transform duration-200"
+                className="icon-nudge-right"
                 aria-hidden="true"
               >
                 <path
@@ -1129,7 +965,7 @@ export function App() {
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  openModal('login');
+                  navigate('/login');
                 }}
                 className="mt-1 rounded-lg border border-[#111113]/[0.08] bg-white px-3 py-2 text-left text-sm font-medium text-[#111113]"
               >
@@ -1153,13 +989,14 @@ export function App() {
         {/* 2. HERO SECTION + LIVE ANIMATED CHAT PREVIEW                      */}
         {/* ================================================================= */}
         <section className="relative overflow-hidden border-b border-[#111113]/[0.07] pb-24 pt-16 sm:pb-32 sm:pt-24">
-          {/* Subtle architectural dot backdrop */}
+          {/* Subtle architectural dot backdrop (hero-specific) */}
           <div
             aria-hidden="true"
-            className="bg-architectural-grid pointer-events-none absolute inset-x-0 top-0 h-[520px] opacity-55 [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]"
+            style={HERO_GRID_STYLE}
+            className="pointer-events-none absolute inset-x-0 top-0 h-[520px] opacity-55 [mask-image:radial-gradient(ellipse_at_center,black_20%,transparent_75%)]"
           />
 
-          <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
+          <div className="ui-container relative">
             <div className="mx-auto max-w-3xl text-center">
               {/* Eyebrow badge */}
              
@@ -1172,7 +1009,7 @@ export function App() {
                   transition:
                     'opacity 760ms cubic-bezier(0.22,1,0.36,1) 90ms, transform 760ms cubic-bezier(0.22,1,0.36,1) 90ms',
                 }}
-                className="text-[2.6rem] font-semibold leading-[1.06] tracking-[-0.04em] text-[#111113] sm:text-[3.75rem] lg:text-[4.35rem]"
+                className="ui-heading-display"
               >
                 Conversations that move at{' '}
                 <span className="relative inline-block">
@@ -1192,7 +1029,7 @@ export function App() {
                   transition:
                     'opacity 760ms cubic-bezier(0.22,1,0.36,1) 180ms, transform 760ms cubic-bezier(0.22,1,0.36,1) 180ms',
                 }}
-                className="mx-auto mt-6 max-w-xl text-[16px] leading-[1.65] text-zinc-600 sm:text-[18px]"
+                className="ui-body-lg mx-auto mt-6 max-w-xl"
               >
                 Instant message delivery, live presence indicators, and keyboard-first threads in
                 one quiet, monochromatic workspace. Zero clutter—just signal.
@@ -1211,7 +1048,7 @@ export function App() {
                 <MagneticButton
                   onClick={() => openModal('signup')}
                   cursorLabel="Explore"
-                  className="btn-sheen group-icon inline-flex items-center rounded-full bg-[#111113] px-6 py-3 text-[14px] font-medium text-[#FAFAF9] shadow-[0_6px_20px_-6px_rgba(17,17,19,0.4)] hover:bg-[#232327] active:scale-[0.98]"
+                  className="ui-btn ui-btn-primary ui-btn-md btn-sheen group-icon"
                 >
                   <span>Start a workspace</span>
                   <svg
@@ -1219,7 +1056,7 @@ export function App() {
                     height="14"
                     viewBox="0 0 16 16"
                     fill="none"
-                    className="icon-nudge-right transition-transform duration-200"
+                    className="icon-nudge-right"
                     aria-hidden="true"
                   >
                     <path
@@ -1239,12 +1076,10 @@ export function App() {
                   }}
                   strength={0.18}
                   cursorLabel="Try live"
-                  className="group-icon inline-flex items-center rounded-full border border-[#111113]/[0.12] bg-white px-5 py-3 text-[14px] font-medium text-[#111113] shadow-[0_1px_2px_rgba(17,17,19,0.04)] hover:border-[#111113]/[0.24] hover:bg-zinc-50 active:scale-[0.98]"
+                  className="ui-btn ui-btn-secondary ui-btn-md group-icon"
                 >
                   <span>Try live preview</span>
-                  <kbd className="ml-1.5 rounded border border-[#111113]/[0.1] bg-[#FAFAF9] px-1.5 py-0.5 font-mono-code text-[11px] text-zinc-500">
-                    /
-                  </kbd>
+                  <kbd className="ui-kbd ml-1.5">/</kbd>
                 </MagneticButton>
               </div>
             </div>
@@ -1268,7 +1103,7 @@ export function App() {
                 style={{
                   transform: `translate3d(0, ${heroBadgeParallaxY.toFixed(1)}px, 0)`,
                 }}
-                className="pointer-events-none absolute -top-4 right-5 z-20 hidden items-center gap-2 rounded-full border border-[#111113]/[0.09] bg-white/95 px-3 py-1.5 shadow-[0_8px_24px_-8px_rgba(17,17,19,0.12)] backdrop-blur sm:flex"
+                className="ui-pill pointer-events-none absolute -top-4 right-5 z-20 hidden bg-white/95 px-3 py-1.5 shadow-[var(--shadow-pill)] backdrop-blur sm:flex"
               >
                 <PresenceDot size="sm" state="online" />
                 <span className="text-[11.5px] font-medium text-zinc-700">
@@ -1277,7 +1112,7 @@ export function App() {
               </div>
 
               {/* Workspace Window Frame */}
-              <div className="overflow-hidden rounded-2xl border border-[#111113]/[0.11] bg-white shadow-[0_24px_70px_-24px_rgba(17,17,19,0.16),0_2px_8px_rgba(17,17,19,0.04)]">
+              <div className="ui-surface-window">
                 {/* Window Top Chrome */}
                 <div className="flex items-center justify-between border-b border-[#111113]/[0.07] bg-[#F6F6F4] px-4 py-2.5">
                   <div className="flex items-center gap-2">
@@ -1418,10 +1253,8 @@ export function App() {
                       {activeChannel.messages.map((msg) => (
                         <div key={msg.id} className="message-enter group flex items-start gap-3">
                           <div
-                            className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold tracking-tight ${
-                              msg.isOwn
-                                ? 'bg-[#2F5AF6] text-white'
-                                : 'border border-[#111113]/[0.09] bg-[#F4F4F2] text-[#111113]'
+                            className={`ui-avatar ${
+                              msg.isOwn ? 'ui-avatar-own' : 'ui-avatar-neutral'
                             }`}
                           >
                             {msg.initials}
@@ -1548,30 +1381,28 @@ export function App() {
         {/* ================================================================= */}
         {/* 3. FEATURES SECTION (ARCHITECTURAL HAIRLINE GRID)                 */}
         {/* ================================================================= */}
-        <section id="features" className="border-b border-[#111113]/[0.07] py-24 sm:py-32">
-          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <section id="features" className="ui-section">
+          <div className="ui-container">
             <Reveal className="max-w-2xl">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#2F5AF6]">
-                Core Capabilities
-              </p>
-              <h2 className="mt-3 text-[2rem] font-semibold leading-[1.12] tracking-[-0.03em] text-[#111113] sm:text-[2.65rem]">
+              <p className="ui-eyebrow">Core Capabilities</p>
+              <h2 className="ui-heading-section mt-3">
                 Engineered for immediacy, designed for calm.
               </h2>
-              <p className="mt-4 text-[16px] leading-[1.65] text-zinc-600">
+              <p className="ui-body-lg mt-4">
                 Every primitive in Relay removes friction between thinking of a message and having
                 the conversation move forward.
               </p>
             </Reveal>
 
             {/* Hairline Architectural Grid */}
-            <div className="mt-14 overflow-hidden rounded-2xl border border-[#111113]/[0.09] bg-[#111113]/[0.08]">
+            <div className="ui-hairline-grid mt-14">
               <div className="grid grid-cols-1 gap-px md:grid-cols-6">
                 {/* Feature 1: Real-time Messaging (Wide) */}
                 <Reveal delay={40} className="md:col-span-3">
                   <SpotlightCell className="group-icon flex h-full flex-col justify-between bg-[#FAFAF9] p-7 sm:p-9">
                     <div>
                       <div className="flex items-center justify-between">
-                        <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#111113]/[0.09] bg-white text-[#111113] shadow-[0_1px_2px_rgba(17,17,19,0.03)]">
+                        <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#111113]/[0.09] bg-white text-[#111113] shadow-[var(--shadow-xs)]">
                           <svg width="17" height="17" viewBox="0 0 18 18" fill="none" aria-hidden="true">
                             <path
                               d="M3 9.5L7.5 14L15 4.5"
@@ -1584,17 +1415,17 @@ export function App() {
                         </span>
                         <span className="font-mono-code text-[11px] text-zinc-400">01 / STREAM</span>
                       </div>
-                      <h3 className="mt-6 text-[19px] font-semibold tracking-[-0.02em] text-[#111113]">
+                      <h3 className="ui-heading-card mt-6">
                         Real-time messaging
                       </h3>
-                      <p className="mt-2.5 text-[14.5px] leading-[1.6] text-zinc-600">
+                      <p className="ui-body mt-2.5">
                         Persistent bidirectional channels stream updates directly into the thread as
                         they happen—no manual refreshes or stale message lists.
                       </p>
                     </div>
 
                     {/* Micro Visual: Optimistic stream */}
-                    <div className="mt-7 rounded-xl border border-[#111113]/[0.07] bg-white p-3.5">
+                    <div className="ui-card mt-7 p-3.5">
                       <div className="flex items-center justify-between text-[12px]">
                         <span className="font-medium text-zinc-700">Optimistic local render</span>
                         <span className="rounded-full bg-[#2F5AF6]/10 px-2 py-0.5 font-mono-code text-[10.5px] font-medium text-[#2F5AF6]">
@@ -1616,13 +1447,13 @@ export function App() {
                   <SpotlightCell className="group-icon flex h-full flex-col justify-between bg-[#FAFAF9] p-7 sm:p-9">
                     <div>
                       <div className="flex items-center justify-between">
-                        <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#111113]/[0.09] bg-white text-[#111113] shadow-[0_1px_2px_rgba(17,17,19,0.03)]">
+                        <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#111113]/[0.09] bg-white text-[#111113] shadow-[var(--shadow-xs)]">
                           <svg
                             width="17"
                             height="17"
                             viewBox="0 0 18 18"
                             fill="none"
-                            className="icon-nudge-right transition-transform duration-200"
+                            className="icon-nudge-right"
                             aria-hidden="true"
                           >
                             <path
@@ -1636,17 +1467,17 @@ export function App() {
                         </span>
                         <span className="font-mono-code text-[11px] text-zinc-400">02 / DELIVERY</span>
                       </div>
-                      <h3 className="mt-6 text-[19px] font-semibold tracking-[-0.02em] text-[#111113]">
+                      <h3 className="ui-heading-card mt-6">
                         Instant delivery
                       </h3>
-                      <p className="mt-2.5 text-[14.5px] leading-[1.6] text-zinc-600">
+                      <p className="ui-body mt-2.5">
                         Compact message payloads and resilient reconnect logic preserve message order
                         and clear delivery confirmations, even on flaky mobile networks.
                       </p>
                     </div>
 
                     {/* Micro Visual: Delivery state pills */}
-                    <div className="mt-7 flex flex-wrap items-center gap-2 rounded-xl border border-[#111113]/[0.07] bg-white p-3.5">
+                    <div className="ui-card mt-7 flex flex-wrap items-center gap-2 p-3.5">
                       {['Queued', 'Dispatched', 'Delivered'].map((stage, idx) => (
                         <div key={stage} className="flex items-center gap-2">
                           <span
@@ -1675,16 +1506,16 @@ export function App() {
                         </span>
                         <span className="font-mono-code text-[11px] text-zinc-400">03 / PRESENCE</span>
                       </div>
-                      <h3 className="mt-6 text-[18px] font-semibold tracking-[-0.02em] text-[#111113]">
+                      <h3 className="ui-heading-card mt-6">
                         Online presence
                       </h3>
-                      <p className="mt-2.5 text-[14px] leading-[1.6] text-zinc-600">
+                      <p className="ui-body mt-2.5">
                         See who is active in a room right now with quiet, glanceable presence rings
                         that never interrupt your flow.
                       </p>
                     </div>
 
-                    <div className="mt-6 flex items-center justify-between rounded-xl border border-[#111113]/[0.07] bg-white px-3.5 py-2.5">
+                    <div className="ui-card mt-6 flex items-center justify-between px-3.5 py-2.5">
                       <div className="flex items-center gap-2">
                         <PresenceDot size="sm" state="online" />
                         <span className="text-[12px] font-medium text-zinc-700">Maya · Active</span>
@@ -1707,16 +1538,16 @@ export function App() {
                         </span>
                         <span className="font-mono-code text-[11px] text-zinc-400">04 / SIGNALS</span>
                       </div>
-                      <h3 className="mt-6 text-[18px] font-semibold tracking-[-0.02em] text-[#111113]">
+                      <h3 className="ui-heading-card mt-6">
                         Typing indicators
                       </h3>
-                      <p className="mt-2.5 text-[14px] leading-[1.6] text-zinc-600">
+                      <p className="ui-body mt-2.5">
                         Debounced, ephemeral typing signals reveal when a teammate is composing a
                         reply so you never talk over each other.
                       </p>
                     </div>
 
-                    <div className="mt-6 flex items-center gap-2.5 rounded-xl border border-[#111113]/[0.07] bg-white px-3.5 py-2.5">
+                    <div className="ui-card mt-6 flex items-center gap-2.5 px-3.5 py-2.5">
                       <TypingDots />
                       <span className="text-[12px] text-zinc-600">Sora is writing…</span>
                     </div>
@@ -1740,22 +1571,22 @@ export function App() {
                         </span>
                         <span className="font-mono-code text-[11px] text-zinc-400">05 / THREADS</span>
                       </div>
-                      <h3 className="mt-6 text-[18px] font-semibold tracking-[-0.02em] text-[#111113]">
+                      <h3 className="ui-heading-card mt-6">
                         Seamless conversations
                       </h3>
-                      <p className="mt-2.5 text-[14px] leading-[1.6] text-zinc-600">
+                      <p className="ui-body mt-2.5">
                         Structured side threads, keyboard shortcuts, and subtle unread markers keep
                         deep discussions organized without noise.
                       </p>
                     </div>
 
-                    <div className="mt-6 flex items-center justify-between rounded-xl border border-[#111113]/[0.07] bg-white px-3.5 py-2.5">
+                    <div className="ui-card mt-6 flex items-center justify-between px-3.5 py-2.5">
                       <span className="text-[12px] font-medium text-zinc-700">Quick switcher</span>
-                      <div className="flex items-center gap-1 font-mono-code text-[11px] text-zinc-500">
-                        <kbd className="rounded border border-[#111113]/10 bg-[#FAFAF9] px-1.5 py-0.5 transition-transform duration-150 group-hover:-translate-y-0.5">
+                      <div className="flex items-center gap-1">
+                        <kbd className="ui-kbd transition-transform duration-150 group-hover:-translate-y-0.5">
                           ⌘
                         </kbd>
-                        <kbd className="rounded border border-[#111113]/10 bg-[#FAFAF9] px-1.5 py-0.5 transition-transform delay-75 duration-150 group-hover:-translate-y-0.5">
+                        <kbd className="ui-kbd transition-transform delay-75 duration-150 group-hover:-translate-y-0.5">
                           K
                         </kbd>
                       </div>
@@ -1770,14 +1601,12 @@ export function App() {
         {/* ================================================================= */}
         {/* 4. PRODUCT SHOWCASE WITH REALISTIC CHAT UI MOCKUPS                */}
         {/* ================================================================= */}
-        <section id="showcase" className="border-b border-[#111113]/[0.07] bg-white py-24 sm:py-32">
-          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <section id="showcase" className="ui-section ui-section-surface">
+          <div className="ui-container">
             <Reveal className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
               <div className="max-w-xl">
-                <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#2F5AF6]">
-                  Product Showcase
-                </p>
-                <h2 className="mt-3 text-[2rem] font-semibold leading-[1.12] tracking-[-0.03em] text-[#111113] sm:text-[2.65rem]">
+                <p className="ui-eyebrow">Product Showcase</p>
+                <h2 className="ui-heading-section mt-3">
                   Every view tailored for clarity.
                 </h2>
               </div>
@@ -2060,9 +1889,7 @@ export function App() {
                         placeholder="Filter channels, teammates, or actions…"
                         className="w-full bg-transparent text-[14px] text-[#111113] placeholder:text-zinc-400 focus:outline-none"
                       />
-                      <kbd className="rounded border border-[#111113]/[0.1] bg-[#FAFAF9] px-2 py-0.5 font-mono-code text-[11px] text-zinc-500">
-                        ESC
-                      </kbd>
+                      <kbd className="ui-kbd px-2">ESC</kbd>
                     </div>
 
                     <div className="divide-y divide-[#111113]/[0.05] p-2">
@@ -2114,22 +1941,20 @@ export function App() {
         {/* ================================================================= */}
         {/* 5. MINIMAL SECURITY & PRIVACY SECTION (NO UNSUPPORTED CLAIMS)     */}
         {/* ================================================================= */}
-        <section id="security" className="border-b border-[#111113]/[0.07] py-24 sm:py-32">
-          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <section id="security" className="ui-section">
+          <div className="ui-container">
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-[0.9fr_1.3fr] lg:gap-16">
               <Reveal>
-                <p className="text-[12px] font-semibold uppercase tracking-[0.12em] text-[#2F5AF6]">
-                  Security & Privacy
-                </p>
-                <h2 className="mt-3 text-[2rem] font-semibold leading-[1.14] tracking-[-0.03em] text-[#111113] sm:text-[2.45rem]">
+                <p className="ui-eyebrow">Security & Privacy</p>
+                <h2 className="ui-heading-section mt-3">
                   Quiet by design. Private by architecture.
                 </h2>
-                <p className="mt-4 text-[15.5px] leading-[1.65] text-zinc-600">
+                <p className="ui-body-lg mt-4">
                   We keep data boundaries explicit and predictable—no ad trackers, no attention
                   profiling, and clean separation between workspaces.
                 </p>
 
-                <div className="mt-8 inline-flex items-center gap-2.5 rounded-full border border-[#111113]/[0.08] bg-white px-3.5 py-1.5 text-[12.5px] font-medium text-zinc-700">
+                <div className="ui-pill mt-8 px-3.5 py-1.5 text-[12.5px] font-medium text-zinc-700">
                   <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" className="text-[#2F5AF6]">
                     <path
                       d="M4.5 7V5.25C4.5 3.455 5.955 2 7.75 2H8.25C10.045 2 11.5 3.455 11.5 5.25V7M3.5 7H12.5C13.0523 7 13.5 7.44772 13.5 8V13C13.5 13.5523 13.0523 14 12.5 14H3.5C2.94772 14 2.5 13.5523 2.5 13V8C2.5 7.44772 2.94772 7 3.5 7Z"
@@ -2162,14 +1987,14 @@ export function App() {
                   },
                 ].map((item, idx) => (
                   <Reveal key={item.title} delay={idx * 70}>
-                    <SpotlightCell className="h-full rounded-xl border border-[#111113]/[0.08] bg-white p-6 transition-colors duration-200 hover:border-[#111113]/[0.16]">
+                    <SpotlightCell className="ui-card h-full p-6">
                       <div className="flex items-center gap-2.5">
                         <span className="h-1.5 w-1.5 rounded-full bg-[#2F5AF6]" />
                         <h3 className="text-[15.5px] font-semibold tracking-[-0.015em] text-[#111113]">
                           {item.title}
                         </h3>
                       </div>
-                      <p className="mt-2.5 text-[14px] leading-[1.6] text-zinc-600">
+                      <p className="ui-body mt-2.5 text-[14px]">
                         {item.desc}
                       </p>
                     </SpotlightCell>
@@ -2184,11 +2009,11 @@ export function App() {
         {/* 6. STRONG FINAL CTA SECTION                                       */}
         {/* ================================================================= */}
         <section className="py-24 sm:py-32">
-          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <div className="ui-container">
             <Reveal>
               <SpotlightCell className="rounded-3xl border border-[#111113]/[0.1] bg-white px-6 py-16 text-center shadow-[0_24px_60px_-30px_rgba(17,17,19,0.12)] sm:px-14 sm:py-24">
                 <div className="mx-auto max-w-2xl">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-[#111113]/[0.08] bg-[#FAFAF9] px-3 py-1 text-[12px] font-medium text-zinc-600">
+                  <span className="ui-pill bg-[#FAFAF9] px-3 py-1 text-[12px] font-medium text-zinc-600 shadow-none">
                     <PresenceDot size="sm" state="online" />
                     Ready in seconds
                   </span>
@@ -2197,7 +2022,7 @@ export function App() {
                     Bring clarity back to team chat.
                   </h2>
 
-                  <p className="mx-auto mt-4 max-w-lg text-[16px] leading-[1.65] text-zinc-600">
+                  <p className="ui-body-lg mx-auto mt-4 max-w-lg">
                     Start a quiet workspace for your team—fast messaging, live presence, and a
                     calm interface you’ll actually enjoy keeping open.
                   </p>
@@ -2206,7 +2031,7 @@ export function App() {
                     <MagneticButton
                       onClick={() => openModal('signup')}
                       cursorLabel="Explore"
-                      className="btn-sheen group-icon inline-flex items-center rounded-full bg-[#111113] px-7 py-3.5 text-[14.5px] font-medium text-white shadow-[0_8px_24px_-8px_rgba(17,17,19,0.45)] hover:bg-[#232327] active:scale-[0.98]"
+                      className="ui-btn ui-btn-primary ui-btn-lg btn-sheen group-icon shadow-[var(--shadow-cta-lg)]"
                     >
                       <span>Get Started</span>
                       <svg
@@ -2214,7 +2039,7 @@ export function App() {
                         height="14"
                         viewBox="0 0 16 16"
                         fill="none"
-                        className="icon-nudge-right transition-transform duration-200"
+                        className="icon-nudge-right"
                         aria-hidden="true"
                       >
                         <path
@@ -2230,7 +2055,7 @@ export function App() {
                     <MagneticButton
                       onClick={() => openModal('login')}
                       strength={0.18}
-                      className="inline-flex items-center rounded-full border border-[#111113]/[0.12] bg-[#FAFAF9] px-6 py-3.5 text-[14.5px] font-medium text-[#111113] hover:border-[#111113]/25 hover:bg-white active:scale-[0.98]"
+                      className="ui-btn ui-btn-secondary ui-btn-lg bg-[#FAFAF9] shadow-none hover:bg-white"
                     >
                       Login to workspace
                     </MagneticButton>
@@ -2246,7 +2071,7 @@ export function App() {
       {/* 7. ELEGANT FOOTER                                                   */}
       {/* =================================================================== */}
       <footer className="border-t border-[#111113]/[0.08] bg-[#FAFAF9]">
-        <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8 sm:py-16">
+        <div className="ui-container py-14 sm:py-16">
           <div className="grid grid-cols-2 gap-10 md:grid-cols-5">
             <div className="col-span-2">
               <div className="flex items-center gap-2.5">
@@ -2258,7 +2083,7 @@ export function App() {
               <p className="mt-3 max-w-xs text-[13.5px] leading-[1.6] text-zinc-500">
                 Minimalist real-time messaging for teams who value speed, craft, and focus.
               </p>
-              <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-[#111113]/[0.07] bg-white px-3 py-1 text-[11.5px] text-zinc-600">
+              <div className="ui-pill mt-5 px-3 py-1 text-[11.5px] text-zinc-600 shadow-none">
                 <PresenceDot size="sm" state="online" />
                 <span>Realtime preview online</span>
               </div>
@@ -2344,7 +2169,7 @@ export function App() {
           onClick={() => setAuthModal(null)}
         >
           <div
-            className="modal-pop w-full max-w-md rounded-2xl border border-[#111113]/[0.1] bg-white p-6 shadow-[0_28px_70px_-20px_rgba(17,17,19,0.28)] sm:p-7"
+            className="modal-pop w-full max-w-md rounded-2xl border border-[#111113]/[0.1] bg-white p-6 shadow-[var(--shadow-modal)] sm:p-7"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between">
@@ -2413,13 +2238,13 @@ export function App() {
                     value={modalEmail}
                     onChange={(e) => setModalEmail(e.target.value)}
                     placeholder="you@company.com"
-                    className="mt-1.5 w-full rounded-xl border border-[#111113]/[0.12] bg-[#FAFAF9] px-3.5 py-2.5 text-[14px] text-[#111113] placeholder:text-zinc-400 focus:border-[#2F5AF6] focus:bg-white focus:outline-none"
+                    className="ui-input mt-1.5 px-3.5 py-2.5 text-[14px]"
                   />
                 </label>
 
                 <button
                   type="submit"
-                  className="btn-sheen mt-5 w-full rounded-full bg-[#111113] py-2.5 text-[13.5px] font-medium text-white transition hover:bg-[#232327]"
+                  className="ui-btn ui-btn-primary btn-sheen mt-5 w-full py-2.5 text-[13.5px] shadow-none"
                 >
                   {authModal === 'login' ? 'Continue' : 'Create workspace'}
                 </button>
